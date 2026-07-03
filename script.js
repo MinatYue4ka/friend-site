@@ -1,7 +1,12 @@
 const sparkButton = document.querySelector("#sparkButton");
 const letterCard = document.querySelector("#letterCard");
 const revealItems = document.querySelectorAll(".section, .compliment-card, .reason-item, .word-card");
+const tinyNotes = document.querySelectorAll(".tiny-note");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const tinyNotePhraseSets = [
+  ["ты важна", "ты чудо", "улыбнись", "ты лучик", "ты особенная"],
+  ["ты сияешь", "хорошего дня", "тебе идёт радость", "ты нежность", "свети мягко"],
+];
 
 function createSparkle(originX, originY) {
   const sparkle = document.createElement("span");
@@ -39,6 +44,53 @@ function createFloatingHeart() {
 
   document.body.append(heart);
   heart.addEventListener("animationend", () => heart.remove(), { once: true });
+}
+
+function getNoteTextElement(note) {
+  const existingText = note.querySelector(".tiny-note-text");
+
+  if (existingText) {
+    return existingText;
+  }
+
+  const textElement = document.createElement("span");
+  textElement.className = "tiny-note-text";
+  textElement.textContent = note.textContent.trim();
+  note.textContent = "";
+  note.append(textElement);
+
+  return textElement;
+}
+
+function rotateTinyNoteText() {
+  if (reduceMotion) {
+    return;
+  }
+
+  tinyNotes.forEach((note, noteIndex) => {
+    const textElement = getNoteTextElement(note);
+    const phrases = tinyNotePhraseSets[noteIndex % tinyNotePhraseSets.length];
+    let phraseIndex = Math.max(0, phrases.indexOf(textElement.textContent.trim()));
+
+    const changePhrase = () => {
+      if (document.hidden) {
+        return;
+      }
+
+      note.classList.add("is-changing");
+
+      window.setTimeout(() => {
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+        textElement.textContent = phrases[phraseIndex];
+        note.classList.remove("is-changing");
+      }, 360);
+    };
+
+    window.setTimeout(() => {
+      changePhrase();
+      window.setInterval(changePhrase, 6200 + noteIndex * 1400);
+    }, 2400 + noteIndex * 1300);
+  });
 }
 
 sparkButton?.addEventListener("click", () => {
@@ -79,6 +131,7 @@ if ("IntersectionObserver" in window && !reduceMotion) {
 }
 
 if (!reduceMotion) {
+  rotateTinyNoteText();
   window.setTimeout(createFloatingHeart, 900);
   window.setInterval(createFloatingHeart, 3600);
 }
