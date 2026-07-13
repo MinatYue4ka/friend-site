@@ -3,74 +3,39 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="using:Komplimentik"
-        mc:Ignorable="d" d:DesignWidth="780" d:DesignHeight="540"
+        mc:Ignorable="d" d:DesignWidth="380" d:DesignHeight="250"
         x:Class="Komplimentik.MainWindow"
         Title="Пиксельный котик 🐾"
-        Width="780" Height="540"
-        CanResize="False"
+        Width="380" Height="250"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
         WindowDecorations="None"
-        WindowStartupLocation="CenterScreen">
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        CanResize="False">
 
-    <Window.Styles>
-        <Style Selector="Button.winbtn">
-            <Setter Property="Background" Value="#fff8ea"/>
-            <Setter Property="Foreground" Value="#4a3123"/>
-            <Setter Property="BorderBrush" Value="#4a3123"/>
-            <Setter Property="BorderThickness" Value="2"/>
-            <Setter Property="CornerRadius" Value="0"/>
-            <Setter Property="Width" Value="28"/>
-            <Setter Property="Height" Value="28"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Cursor" Value="Hand"/>
-        </Style>
-        <Style Selector="Button.winbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#f2a24e"/>
-            <Setter Property="Foreground" Value="#4a3123"/>
-        </Style>
-    </Window.Styles>
+    <Canvas>
+        <local:PixelArtControl x:Name="Cat" PixelSize="6" Cursor="Hand"
+                               PointerPressed="OnCatPressed">
+            <local:PixelArtControl.ContextFlyout>
+                <MenuFlyout>
+                    <MenuItem Header="Погладить 🐾" Click="OnPetMenu"/>
+                    <MenuItem Header="Тыгыдык! 🏃" Click="OnTygydykMenu"/>
+                    <MenuItem Header="Спать 😴" Click="OnSleepMenu"/>
+                    <Separator/>
+                    <MenuItem Header="Уйти домой (закрыть) 🏠" Click="OnCloseMenu"/>
+                </MenuFlyout>
+            </local:PixelArtControl.ContextFlyout>
+        </local:PixelArtControl>
 
-    <Panel PointerPressed="OnDragWindow" Background="#f2e2c4">
-
-        <!-- Пол -->
-        <Border VerticalAlignment="Bottom" Height="96"
-                Background="#c98d5a" BorderBrush="#8a5a32" BorderThickness="0,6,0,0"/>
-
-        <!-- Сцена -->
-        <Canvas>
-            <local:PixelArtControl x:Name="WindowDecor" PixelSize="7" Canvas.Left="84" Canvas.Top="92"/>
-            <local:PixelArtControl x:Name="PlantDecor" PixelSize="6" Canvas.Left="686" Canvas.Top="372"/>
-            <local:PixelArtControl x:Name="YarnDecor" PixelSize="6" Canvas.Left="140" Canvas.Top="404"/>
-            <local:PixelArtControl x:Name="BowlDecor" PixelSize="6" Canvas.Left="600" Canvas.Top="416"/>
-
-            <local:PixelArtControl x:Name="Cat" PixelSize="6" Cursor="Hand"
-                                   PointerPressed="OnCatPressed"/>
-
-            <Border x:Name="Bubble" IsVisible="False"
-                    Background="#fffdf2" BorderBrush="#4a3123" BorderThickness="3"
-                    Padding="12,7" MaxWidth="280">
-                <TextBlock x:Name="BubbleText"
-                           FontFamily="Consolas, DejaVu Sans Mono, Noto Color Emoji, monospace"
-                           FontSize="14" Foreground="#4a3123"
-                           TextWrapping="Wrap"/>
-            </Border>
-        </Canvas>
-
-        <!-- Верхняя панель -->
-        <DockPanel VerticalAlignment="Top" Margin="14,10">
-            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <TextBlock Text="🐾" FontSize="15" VerticalAlignment="Center"/>
-                <TextBlock Text="ПИКСЕЛЬНЫЙ КОТИК" FontSize="13" FontWeight="Bold"
-                           FontFamily="Consolas, DejaVu Sans Mono, monospace"
-                           Foreground="#7a5232" VerticalAlignment="Center"/>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                <Button Classes="winbtn" Content="—" Click="OnMinimizeClick"/>
-                <Button Classes="winbtn" Content="✕" Click="OnCloseClick"/>
-            </StackPanel>
-        </DockPanel>
-    </Panel>
+        <Border x:Name="Bubble" IsVisible="False"
+                Background="#fffdf2" BorderBrush="#4a3123" BorderThickness="3"
+                Padding="12,7" MaxWidth="360">
+            <TextBlock x:Name="BubbleText"
+                       FontFamily="Consolas, DejaVu Sans Mono, Noto Color Emoji, monospace"
+                       FontSize="14" Foreground="#4a3123"
+                       TextWrapping="Wrap"/>
+        </Border>
+    </Canvas>
 </Window>

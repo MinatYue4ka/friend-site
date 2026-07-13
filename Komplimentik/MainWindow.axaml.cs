@@ -1,22 +1,19 @@
 using System;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Media;
 using Avalonia.Threading;
 
 namespace Komplimentik;
 
 public partial class MainWindow : Window
 {
-    private enum CatState { Walking, Sitting, Washing, Sleeping, Tygydyk, Playing, Eating }
+    private enum CatState { Walking, Sitting, Washing, Sleeping, Staring, Tygydyk }
 
-    private const double FloorTop = 444;
     private const double CatScale = 6;
     private const double CatWidth = 26 * CatScale;
     private const double CatHeight = 18 * CatScale;
-    private const double MinX = 6;
-    private const double MaxX = 780 - CatWidth - 6;
 
     private static readonly string[] GenericPhrases =
     {
@@ -32,9 +29,11 @@ public partial class MainWindow : Window
         "Где-то здесь летала муха…",
         "Мяу. По-вашему это «привет».",
         "Хочу вкусняшку. Нет, две!",
-        "Я главный в этом доме. Это факт.",
+        "Я главный на этом компьютере.",
         "Слышу, как открывают холодильник!",
         "Хвост мой, но я его не контролирую.",
+        "Не мешай, я слежу за курсором.",
+        "Твой рабочий стол — мой рабочий стол.",
     };
 
     private static readonly string[] SleepPhrases =
@@ -52,18 +51,12 @@ public partial class MainWindow : Window
         "*умывается со всей серьёзностью*",
     };
 
-    private static readonly string[] PlayPhrases =
+    private static readonly string[] StarePhrases =
     {
-        "*катает клубочек*",
-        "Клубок, сдавайся!",
-        "Охота на клубок объявлена!",
-    };
-
-    private static readonly string[] EatPhrases =
-    {
-        "Ням-ням-ням!",
-        "*хрустит кормом*",
-        "А добавка будет?",
+        "Смотрю в одну точку. Так надо.",
+        "Там определённо что-то есть…",
+        "Вижу то, чего не видишь ты.",
+        "*многозначительно смотрит в пустоту*",
     };
 
     private static readonly string[] TygydykPhrases =
@@ -87,63 +80,85 @@ public partial class MainWindow : Window
     private IDisposable? _bubbleHide;
 
     private CatState _state = CatState.Sitting;
-    private CatState _afterWalk = CatState.Sitting;
-    private int _faceAfterWalk;
-    private double _catX = 320;
+    private double _x;
+    private int _y;
     private double _targetX;
+    private int _minX;
+    private int _maxX;
     private int _direction = 1;
     private long _tick;
+    private bool _ready;
 
     public MainWindow()
     {
         InitializeComponent();
 
-        WindowDecor.Frame = Sprites.WindowDecor;
-        PlantDecor.Frame = Sprites.Plant;
-        YarnDecor.Frame = Sprites.Yarn;
-        BowlDecor.Frame = Sprites.Bowl;
-
+        // Котик стоит у нижнего края своего маленького прозрачного окна
+        Canvas.SetLeft(Cat, (Width - CatWidth) / 2);
+        Canvas.SetTop(Cat, Height - CatHeight);
         UpdateCatVisual();
 
         _animTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(130) };
         _animTimer.Tick += OnAnimTick;
-        _animTimer.Start();
+    }
 
-        ScheduleNextDecision(1.5);
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+
+        var screen = Screens.Primary ?? Screens.All[0];
+        var area = screen.WorkingArea;
+        var scale = screen.Scaling;
+        var windowWidth = (int)(Width * scale);
+        var windowHeight = (int)(Height * scale);
+
+        // Котик ходит по нижнему краю рабочей области — над панелью задач
+        _minX = area.X;
+        _maxX = area.Right - windowWidth;
+        _y = area.Bottom - windowHeight;
+        _x = area.X + (area.Width - windowWidth) / 2.0;
+        Position = new PixelPoint((int)_x, _y);
+
+        _ready = true;
+        _animTimer.Start();
+        ScheduleNextDecision(1.0);
+        ShowPhrase("Мяу! Я теперь живу на твоём экране.");
     }
 
     private void OnAnimTick(object? sender, EventArgs e)
     {
+        if (!_ready)
+        {
+            return;
+        }
+
         _tick++;
+
+        // Если котика перетащили мышкой — продолжаем с нового места
+        _x = Position.X;
 
         if (_state is CatState.Walking or CatState.Tygydyk)
         {
-            var speed = _state == CatState.Tygydyk ? 13 : 3.5;
-            _catX += speed * _direction;
+            var speed = _state == CatState.Tygydyk ? 26 : 4;
+            _x += speed * _direction;
 
             if (_state == CatState.Tygydyk)
             {
-                if (_catX <= MinX || _catX >= MaxX)
+                if (_x <= _minX || _x >= _maxX)
                 {
                     _direction = -_direction;
-                    _catX = Math.Clamp(_catX, MinX, MaxX);
+                    _x = Math.Clamp(_x, _minX, _maxX);
                 }
             }
-            else if ((_direction > 0 && _catX >= _targetX) || (_direction < 0 && _catX <= _targetX))
+            else if ((_direction > 0 && _x >= _targetX) || (_direction < 0 && _x <= _targetX))
             {
-                _catX = _targetX;
-                if (_faceAfterWalk != 0)
-                {
-                    _direction = _faceAfterWalk;
-                }
-                EnterState(_afterWalk);
+                _x = _targetX;
+                EnterState(CatState.Sitting);
             }
         }
 
-        // Клубок дёргается, когда котик с ним играет
-        YarnDecor.RenderTransform = _state == CatState.Playing
-            ? new TranslateTransform(Math.Sin(_tick * 0.9) * 4, 0)
-            : null;
+        _x = Math.Clamp(_x, _minX, _maxX);
+        Position = new PixelPoint((int)_x, _y);
 
         // Иногда котик сам что-нибудь говорит
         if (!Bubble.IsVisible && _random.Next(75) == 0)
@@ -169,67 +184,56 @@ public partial class MainWindow : Window
 
         // Во сне котик слегка «дышит»
         var breath = _state == CatState.Sleeping && (_tick / 4) % 2 == 0 ? 2 : 0;
-        Canvas.SetLeft(Cat, _catX);
-        Canvas.SetTop(Cat, FloorTop - CatHeight + 8 + breath);
+        Canvas.SetTop(Cat, Height - CatHeight + breath);
     }
 
     private void ScheduleNextDecision(double delaySeconds)
     {
         _stateSchedule?.Dispose();
-        _stateSchedule = DispatcherTimer.RunOnce(DecideNextActivity, TimeSpan.FromSeconds(delaySeconds));
+        _stateSchedule = DispatcherTimer.RunOnce(
+            () => Dispatcher.UIThread.Post(DecideNextActivity),
+            TimeSpan.FromSeconds(delaySeconds));
     }
 
     private void DecideNextActivity()
     {
         var roll = _random.Next(100);
-        if (roll < 26)
+        if (roll < 32)
         {
-            StartWalk(MinX + _random.NextDouble() * (MaxX - MinX), CatState.Sitting, 0);
+            StartWalk(_minX + _random.NextDouble() * (_maxX - _minX));
         }
-        else if (roll < 42)
+        else if (roll < 50)
         {
             EnterState(CatState.Sitting);
         }
-        else if (roll < 56)
+        else if (roll < 64)
         {
             EnterState(CatState.Washing);
         }
-        else if (roll < 68)
+        else if (roll < 78)
         {
             EnterState(CatState.Sleeping);
         }
-        else if (roll < 80)
+        else if (roll < 88)
         {
-            EnterState(CatState.Tygydyk);
-        }
-        else if (roll < 90)
-        {
-            // Клубок слева: подходим справа и поворачиваемся к нему
-            StartWalk(196, CatState.Playing, -1);
+            EnterState(CatState.Staring);
         }
         else
         {
-            // Миска справа: подходим слева, мордочкой к миске
-            StartWalk(600 - CatWidth + 14, CatState.Eating, 1);
+            EnterState(CatState.Tygydyk);
         }
     }
 
-    private void StartWalk(double targetX, CatState afterWalk, int faceAfterWalk)
+    private void StartWalk(double targetX)
     {
-        _targetX = Math.Clamp(targetX, MinX, MaxX);
-        _afterWalk = afterWalk;
-        _faceAfterWalk = faceAfterWalk;
-        _direction = _targetX >= _catX ? 1 : -1;
+        _targetX = Math.Clamp(targetX, _minX, _maxX);
+        _direction = _targetX >= _x ? 1 : -1;
         _state = CatState.Walking;
         _stateSchedule?.Dispose();
 
-        if (Math.Abs(_targetX - _catX) < 8)
+        if (Math.Abs(_targetX - _x) < 12)
         {
-            if (_faceAfterWalk != 0)
-            {
-                _direction = _faceAfterWalk;
-            }
-            EnterState(_afterWalk);
+            EnterState(CatState.Sitting);
         }
     }
 
@@ -241,15 +245,14 @@ public partial class MainWindow : Window
         {
             CatState.Sitting => 3 + _random.NextDouble() * 3,
             CatState.Washing => 3 + _random.NextDouble() * 2,
-            CatState.Sleeping => 6 + _random.NextDouble() * 4,
+            CatState.Sleeping => 7 + _random.NextDouble() * 5,
+            CatState.Staring => 3 + _random.NextDouble() * 3,
             CatState.Tygydyk => 2.8,
-            CatState.Playing => 4 + _random.NextDouble() * 2,
-            CatState.Eating => 3 + _random.NextDouble() * 2,
             _ => 3,
         };
         ScheduleNextDecision(duration);
 
-        var chance = state == CatState.Tygydyk ? 100 : 60;
+        var chance = state == CatState.Tygydyk ? 100 : 55;
         if (_random.Next(100) < chance)
         {
             ShowPhrase(PhraseForState());
@@ -260,8 +263,7 @@ public partial class MainWindow : Window
     {
         CatState.Sleeping => SleepPhrases[_random.Next(SleepPhrases.Length)],
         CatState.Washing => WashPhrases[_random.Next(WashPhrases.Length)],
-        CatState.Playing => PlayPhrases[_random.Next(PlayPhrases.Length)],
-        CatState.Eating => EatPhrases[_random.Next(EatPhrases.Length)],
+        CatState.Staring => StarePhrases[_random.Next(StarePhrases.Length)],
         CatState.Tygydyk => TygydykPhrases[_random.Next(TygydykPhrases.Length)],
         _ => GenericPhrases[_random.Next(GenericPhrases.Length)],
     };
@@ -284,16 +286,20 @@ public partial class MainWindow : Window
         {
             return;
         }
-        var bubbleWidth = Bubble.Bounds.Width;
-        var bubbleHeight = Bubble.Bounds.Height;
-        var left = Math.Clamp(_catX + CatWidth / 2 - bubbleWidth / 2, 8, 780 - bubbleWidth - 8);
-        var top = FloorTop - CatHeight - bubbleHeight + 2;
+        var left = Math.Clamp((Width - Bubble.Bounds.Width) / 2, 4, Width - Bubble.Bounds.Width - 4);
+        var top = Height - CatHeight - Bubble.Bounds.Height - 2;
         Canvas.SetLeft(Bubble, left);
-        Canvas.SetTop(Bubble, Math.Max(44, top));
+        Canvas.SetTop(Bubble, Math.Max(0, top));
     }
 
     private void OnCatPressed(object? sender, PointerPressedEventArgs e)
     {
+        var point = e.GetCurrentPoint(this);
+        if (!point.Properties.IsLeftButtonPressed)
+        {
+            return; // правая кнопка — контекстное меню
+        }
+
         if (_state == CatState.Sleeping)
         {
             ShowPhrase("Мя?! Я вообще-то спал!");
@@ -303,24 +309,24 @@ public partial class MainWindow : Window
         {
             ShowPhrase(PetPhrases[_random.Next(PetPhrases.Length)]);
         }
+
+        // Котика можно перетащить в другое место экрана
+        BeginMoveDrag(e);
         e.Handled = true;
     }
 
-    private void OnDragWindow(object? sender, PointerPressedEventArgs e)
-    {
-        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-        {
-            BeginMoveDrag(e);
-        }
-    }
+    private void OnPetMenu(object? sender, RoutedEventArgs e)
+        => ShowPhrase(PetPhrases[_random.Next(PetPhrases.Length)]);
 
-    private void OnMinimizeClick(object? sender, RoutedEventArgs e)
-    {
-        WindowState = WindowState.Minimized;
-    }
+    private void OnTygydykMenu(object? sender, RoutedEventArgs e)
+        => EnterState(CatState.Tygydyk);
 
-    private void OnCloseClick(object? sender, RoutedEventArgs e)
+    private void OnSleepMenu(object? sender, RoutedEventArgs e)
+        => EnterState(CatState.Sleeping);
+
+    private void OnCloseMenu(object? sender, RoutedEventArgs e)
     {
-        Close();
+        ShowPhrase("Мяу! Пока-пока!");
+        DispatcherTimer.RunOnce(() => Dispatcher.UIThread.Post(Close), TimeSpan.FromSeconds(1.2));
     }
 }
