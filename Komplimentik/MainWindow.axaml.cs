@@ -1,9 +1,7 @@
 using System;
-using System.Collections.Generic;
-using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Media;
 using Avalonia.Threading;
 
 namespace Komplimentik;
@@ -27,6 +25,11 @@ public partial class MainWindow : Window
         "Твой смех надо занести в список чудес света. Восьмым пунктом 🌍",
         "Если бы существовала олимпиада по обаянию — золото было бы твоим 🥇",
         "Ты как Wi-Fi: когда ты рядом, всё сразу работает лучше 📶",
+        "Звёзды ночью светят только потому, что подсмотрели, как ты улыбаешься ⭐",
+        "Ты слаще, чем последняя конфета в коробке 🍬",
+        "Твоё настроение должно продаваться в аптеке как лекарство от грусти 💊💖",
+        "Даже будильник звонит нежнее, когда знает, что будит тебя ⏰",
+        "Ты доказательство того, что идеальные люди существуют 💯",
     };
 
     private static readonly string[] CatMoods = { "😺", "😸", "😻", "🐱", "😽", "🐈" };
@@ -34,11 +37,14 @@ public partial class MainWindow : Window
     {
         "Мурррр... 💕", "*довольно урчит* 😻", "Мяу! Ещё! 🐾",
         "*подставляет пузико* 🥰", "Муррчание на максимум! 🔊💗",
+        "*трётся о ладошку* 😽", "Мур-мур-мур... это лучший день! ✨",
     };
 
     private readonly Random _random = new();
+    private int _lovePercent;
     private int _complimentCount;
     private int _lastComplimentIndex = -1;
+    private bool _maxLoveCelebrated;
 
     public MainWindow()
     {
@@ -54,10 +60,13 @@ public partial class MainWindow : Window
         } while (index == _lastComplimentIndex && Compliments.Length > 1);
         _lastComplimentIndex = index;
 
-        ComplimentText.Text = Compliments[index];
-        CatFace.Text = CatMoods[_random.Next(CatMoods.Length)];
-
         _complimentCount++;
+        ShowMessage(Compliments[index]);
+        CatFace.Text = CatMoods[_random.Next(CatMoods.Length)];
+        PopCat();
+        AddLove(10);
+        SpawnHearts(7);
+
         CounterText.Text = _complimentCount switch
         {
             1 => "Первый комплимент! 💝",
@@ -65,26 +74,64 @@ public partial class MainWindow : Window
             < 10 => $"Уже {_complimentCount}! Котик старается 😤💗",
             _ => $"{_complimentCount} комплиментов! Ты официально самая любимая 👑",
         };
-
-        SpawnHearts(6);
     }
 
     private void OnPetClick(object? sender, RoutedEventArgs e)
     {
-        ComplimentText.Text = PetReactions[_random.Next(PetReactions.Length)];
+        ShowMessage(PetReactions[_random.Next(PetReactions.Length)]);
         CatFace.Text = "😻";
-        SpawnHearts(3);
+        PopCat();
+        AddLove(5);
+        SpawnHearts(4);
+    }
+
+    private void ShowMessage(string text)
+    {
+        ComplimentText.Opacity = 0;
+        DispatcherTimer.RunOnce(() =>
+        {
+            ComplimentText.Text = text;
+            ComplimentText.Opacity = 1;
+        }, TimeSpan.FromMilliseconds(180));
+    }
+
+    private void PopCat()
+    {
+        CatBadge.Classes.Add("pop");
+        DispatcherTimer.RunOnce(() => CatBadge.Classes.Remove("pop"), TimeSpan.FromMilliseconds(200));
+    }
+
+    private void AddLove(int amount)
+    {
+        _lovePercent = Math.Min(100, _lovePercent + amount);
+        LoveLabel.Text = $"{_lovePercent}%";
+
+        var trackWidth = LoveTrack.Bounds.Width;
+        if (trackWidth > 0)
+        {
+            LoveFill.Width = trackWidth * _lovePercent / 100.0;
+        }
+
+        if (_lovePercent >= 100 && !_maxLoveCelebrated)
+        {
+            _maxLoveCelebrated = true;
+            LoveLabel.Text = "МАКСИМУМ! 👑";
+            ShowMessage("Уровень любви достигнут: БЕСКОНЕЧНОСТЬ! Ты — самая-самая! 👑💖✨");
+            CatFace.Text = "😻";
+            SpawnHearts(20);
+        }
     }
 
     private void SpawnHearts(int count)
     {
-        string[] hearts = { "💖", "💗", "💕", "✨", "🌸" };
+        string[] hearts = { "💖", "💗", "💕", "✨", "🌸", "💫", "🌟" };
         for (var i = 0; i < count; i++)
         {
             var heart = new TextBlock
             {
                 Text = hearts[_random.Next(hearts.Length)],
-                FontSize = 18 + _random.Next(16),
+                FontSize = 16 + _random.Next(18),
+                FontFamily = new Avalonia.Media.FontFamily("Segoe UI Emoji, Noto Color Emoji, Apple Color Emoji"),
                 Opacity = 1,
             };
 
@@ -94,13 +141,13 @@ public partial class MainWindow : Window
             Canvas.SetTop(heart, startY);
             HeartsCanvas.Children.Add(heart);
 
-            AnimateHeart(heart, startY, 1.6 + _random.NextDouble());
+            AnimateHeart(heart, startY, 1.7 + _random.NextDouble());
         }
     }
 
     private void AnimateHeart(TextBlock heart, double startY, double durationSeconds)
     {
-        var driftX = (_random.NextDouble() - 0.5) * 80;
+        var driftX = (_random.NextDouble() - 0.5) * 90;
         var startX = Canvas.GetLeft(heart);
         var start = DateTime.Now;
 
@@ -115,10 +162,28 @@ public partial class MainWindow : Window
                 return;
             }
 
-            Canvas.SetTop(heart, startY - progress * 380);
-            Canvas.SetLeft(heart, startX + Math.Sin(progress * Math.PI * 2) * 20 + driftX * progress);
-            heart.Opacity = 1 - progress;
+            Canvas.SetTop(heart, startY - progress * 460);
+            Canvas.SetLeft(heart, startX + Math.Sin(progress * Math.PI * 2.5) * 22 + driftX * progress);
+            heart.Opacity = 1 - progress * progress;
         };
         timer.Start();
+    }
+
+    private void OnDragWindow(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            BeginMoveDrag(e);
+        }
+    }
+
+    private void OnMinimizeClick(object? sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState.Minimized;
+    }
+
+    private void OnCloseClick(object? sender, RoutedEventArgs e)
+    {
+        Close();
     }
 }
