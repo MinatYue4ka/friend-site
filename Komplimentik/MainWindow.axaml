@@ -2,306 +2,75 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="480" d:DesignHeight="780"
+        xmlns:local="using:Komplimentik"
+        mc:Ignorable="d" d:DesignWidth="780" d:DesignHeight="540"
         x:Class="Komplimentik.MainWindow"
-        Title="Комплиментик 💖"
-        Width="480" Height="780"
+        Title="Пиксельный котик 🐾"
+        Width="780" Height="540"
         CanResize="False"
         WindowDecorations="None"
         WindowStartupLocation="CenterScreen">
 
     <Window.Styles>
-        <!-- Главная кнопка: розовый градиент, увеличение при наведении -->
-        <Style Selector="Button.primary">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="18"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Padding" Value="30,15"/>
-            <Setter Property="CornerRadius" Value="28"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="RenderTransform" Value="scale(1)"/>
-            <Setter Property="Background">
-                <Setter.Value>
-                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                        <GradientStop Color="#ff85b3" Offset="0"/>
-                        <GradientStop Color="#ff5c96" Offset="0.6"/>
-                        <GradientStop Color="#e84a9e" Offset="1"/>
-                    </LinearGradientBrush>
-                </Setter.Value>
-            </Setter>
-            <Setter Property="Transitions">
-                <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="Button.primary:pointerover">
-            <Setter Property="RenderTransform" Value="scale(1.06)"/>
-        </Style>
-        <Style Selector="Button.primary:pressed">
-            <Setter Property="RenderTransform" Value="scale(0.96)"/>
-        </Style>
-        <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background">
-                <Setter.Value>
-                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                        <GradientStop Color="#ff6fa5" Offset="0"/>
-                        <GradientStop Color="#ff4788" Offset="0.6"/>
-                        <GradientStop Color="#d93b90" Offset="1"/>
-                    </LinearGradientBrush>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Вторая кнопка: нежная лаванда -->
-        <Style Selector="Button.soft">
-            <Setter Property="Background" Value="#c8ffffff"/>
-            <Setter Property="Foreground" Value="#8a5aa8"/>
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="24,12"/>
-            <Setter Property="CornerRadius" Value="24"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="RenderTransform" Value="scale(1)"/>
-            <Setter Property="Transitions">
-                <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="Button.soft:pointerover">
-            <Setter Property="RenderTransform" Value="scale(1.06)"/>
-        </Style>
-        <Style Selector="Button.soft:pressed">
-            <Setter Property="RenderTransform" Value="scale(0.96)"/>
-        </Style>
-        <Style Selector="Button.soft:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#f0e3ff"/>
-            <Setter Property="Foreground" Value="#7a44a0"/>
-        </Style>
-
-        <!-- Кнопки окна (свернуть / закрыть) -->
         <Style Selector="Button.winbtn">
-            <Setter Property="Background" Value="#55ffffff"/>
-            <Setter Property="Foreground" Value="#9a6a9a"/>
-            <Setter Property="Width" Value="32"/>
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Background" Value="#fff8ea"/>
+            <Setter Property="Foreground" Value="#4a3123"/>
+            <Setter Property="BorderBrush" Value="#4a3123"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
         <Style Selector="Button.winbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#ffb3cf"/>
-            <Setter Property="Foreground" Value="White"/>
-        </Style>
-
-        <!-- Мерцающие звёздочки -->
-        <Style Selector="TextBlock.twinkle">
-            <Style.Animations>
-                <Animation Duration="0:0:2.4" IterationCount="INFINITE"
-                           PlaybackDirection="Alternate" Easing="SineEaseInOut">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="0.2"/>
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="0.95"/>
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-
-        <!-- Котик мягко покачивается -->
-        <Style Selector="TextBlock#CatFace">
-            <Style.Animations>
-                <Animation Duration="0:0:2.2" IterationCount="INFINITE"
-                           PlaybackDirection="Alternate" Easing="SineEaseInOut">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="TranslateTransform.Y" Value="3"/>
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="TranslateTransform.Y" Value="-6"/>
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-
-        <!-- "Прыжок" котика при нажатии -->
-        <Style Selector="Border#CatBadge">
-            <Setter Property="RenderTransform" Value="scale(1)"/>
-            <Setter Property="Transitions">
-                <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18"/>
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="Border#CatBadge.pop">
-            <Setter Property="RenderTransform" Value="scale(1.12)"/>
+            <Setter Property="Background" Value="#f2a24e"/>
+            <Setter Property="Foreground" Value="#4a3123"/>
         </Style>
     </Window.Styles>
 
-    <Panel PointerPressed="OnDragWindow">
-        <!-- Фон: пастельный градиент -->
-        <Panel.Background>
-            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#ffdcec" Offset="0"/>
-                <GradientStop Color="#f5e0ff" Offset="0.45"/>
-                <GradientStop Color="#d9ecff" Offset="1"/>
-            </LinearGradientBrush>
-        </Panel.Background>
+    <Panel PointerPressed="OnDragWindow" Background="#f2e2c4">
 
-        <!-- Мягкие световые пятна -->
-        <Ellipse Width="300" Height="300" HorizontalAlignment="Left" VerticalAlignment="Top"
-                 Margin="-90,-70,0,0" Opacity="0.6">
-            <Ellipse.Fill>
-                <RadialGradientBrush>
-                    <GradientStop Color="#ffb0d3" Offset="0"/>
-                    <GradientStop Color="#00ffb0d3" Offset="1"/>
-                </RadialGradientBrush>
-            </Ellipse.Fill>
-        </Ellipse>
-        <Ellipse Width="340" Height="340" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                 Margin="0,0,-110,-90" Opacity="0.55">
-            <Ellipse.Fill>
-                <RadialGradientBrush>
-                    <GradientStop Color="#a8c8ff" Offset="0"/>
-                    <GradientStop Color="#00a8c8ff" Offset="1"/>
-                </RadialGradientBrush>
-            </Ellipse.Fill>
-        </Ellipse>
-        <Ellipse Width="220" Height="220" HorizontalAlignment="Right" VerticalAlignment="Top"
-                 Margin="0,60,-70,0" Opacity="0.45">
-            <Ellipse.Fill>
-                <RadialGradientBrush>
-                    <GradientStop Color="#d9b3ff" Offset="0"/>
-                    <GradientStop Color="#00d9b3ff" Offset="1"/>
-                </RadialGradientBrush>
-            </Ellipse.Fill>
-        </Ellipse>
+        <!-- Пол -->
+        <Border VerticalAlignment="Bottom" Height="96"
+                Background="#c98d5a" BorderBrush="#8a5a32" BorderThickness="0,6,0,0"/>
 
-        <!-- Мерцающие звёздочки -->
-        <TextBlock Classes="twinkle" Text="✦" FontSize="18" Foreground="#d67fb8"
-                   HorizontalAlignment="Left" VerticalAlignment="Top" Margin="46,150,0,0"/>
-        <TextBlock Classes="twinkle" Text="✦" FontSize="12" Foreground="#a98fd6"
-                   HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,120,60,0"/>
-        <TextBlock Classes="twinkle" Text="✧" FontSize="22" Foreground="#8fb3e8"
-                   HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="52,0,0,140"/>
-        <TextBlock Classes="twinkle" Text="✦" FontSize="15" Foreground="#e8a3c8"
-                   HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,48,180"/>
-        <TextBlock Classes="twinkle" Text="✧" FontSize="13" Foreground="#c9a3e8"
-                   HorizontalAlignment="Left" VerticalAlignment="Top" Margin="90,320,0,0"/>
+        <!-- Сцена -->
+        <Canvas>
+            <local:PixelArtControl x:Name="WindowDecor" PixelSize="7" Canvas.Left="84" Canvas.Top="92"/>
+            <local:PixelArtControl x:Name="PlantDecor" PixelSize="6" Canvas.Left="686" Canvas.Top="372"/>
+            <local:PixelArtControl x:Name="YarnDecor" PixelSize="6" Canvas.Left="140" Canvas.Top="404"/>
+            <local:PixelArtControl x:Name="BowlDecor" PixelSize="6" Canvas.Left="600" Canvas.Top="416"/>
+
+            <local:PixelArtControl x:Name="Cat" PixelSize="6" Cursor="Hand"
+                                   PointerPressed="OnCatPressed"/>
+
+            <Border x:Name="Bubble" IsVisible="False"
+                    Background="#fffdf2" BorderBrush="#4a3123" BorderThickness="3"
+                    Padding="12,7" MaxWidth="280">
+                <TextBlock x:Name="BubbleText"
+                           FontFamily="Consolas, DejaVu Sans Mono, Noto Color Emoji, monospace"
+                           FontSize="14" Foreground="#4a3123"
+                           TextWrapping="Wrap"/>
+            </Border>
+        </Canvas>
 
         <!-- Верхняя панель -->
-        <DockPanel VerticalAlignment="Top" Margin="20,14">
+        <DockPanel VerticalAlignment="Top" Margin="14,10">
             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <TextBlock Text="🐾" FontSize="16" VerticalAlignment="Center"/>
-                <TextBlock Text="Комплиментик" FontSize="14" FontWeight="SemiBold"
-                           Foreground="#9a6a9a" VerticalAlignment="Center"/>
+                <TextBlock Text="🐾" FontSize="15" VerticalAlignment="Center"/>
+                <TextBlock Text="ПИКСЕЛЬНЫЙ КОТИК" FontSize="13" FontWeight="Bold"
+                           FontFamily="Consolas, DejaVu Sans Mono, monospace"
+                           Foreground="#7a5232" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                 <Button Classes="winbtn" Content="—" Click="OnMinimizeClick"/>
                 <Button Classes="winbtn" Content="✕" Click="OnCloseClick"/>
             </StackPanel>
         </DockPanel>
-
-        <!-- Основной контент -->
-        <StackPanel VerticalAlignment="Center" Spacing="14" Margin="38,30,38,10">
-
-            <TextBlock Text="Привет, солнышко!"
-                       FontSize="30" FontWeight="Bold"
-                       HorizontalAlignment="Center">
-                <TextBlock.Foreground>
-                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-                        <GradientStop Color="#e0508a" Offset="0"/>
-                        <GradientStop Color="#9a55d6" Offset="1"/>
-                    </LinearGradientBrush>
-                </TextBlock.Foreground>
-            </TextBlock>
-            <TextBlock Text="✨ этот котик обожает тебя ✨"
-                       FontSize="14" Foreground="#b088b8"
-                       HorizontalAlignment="Center" Margin="0,-8,0,0"/>
-
-            <!-- Котик в круглом медальоне -->
-            <Border x:Name="CatBadge"
-                    Width="164" Height="164"
-                    CornerRadius="82"
-                    HorizontalAlignment="Center"
-                    Margin="0,8,0,0"
-                    BoxShadow="0 10 30 0 #33cc6699">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                        <GradientStop Color="#ffc2dc" Offset="0"/>
-                        <GradientStop Color="#d4b3f2" Offset="1"/>
-                    </LinearGradientBrush>
-                </Border.Background>
-                <Border Width="146" Height="146" CornerRadius="73" Background="#f5ffffff">
-                    <TextBlock x:Name="CatFace" Text="😺" FontSize="84"
-                               FontFamily="Segoe UI Emoji, Noto Color Emoji, Apple Color Emoji"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-            </Border>
-
-            <!-- Речевой пузырь с хвостиком -->
-            <StackPanel Spacing="0" Margin="0,4,0,0">
-                <Path Data="M 14,0 L 28,16 L 0,16 Z" Fill="#f2ffffff"
-                      HorizontalAlignment="Center"/>
-                <Border Background="#f2ffffff"
-                        CornerRadius="26"
-                        Padding="26,20"
-                        MinHeight="112"
-                        BoxShadow="0 8 24 0 #26aa5588">
-                    <TextBlock x:Name="ComplimentText"
-                               Text="Нажми на кнопку — я приготовил для тебя кое-что очень приятное 🐾"
-                               FontSize="17"
-                               Foreground="#5a4a6a"
-                               TextWrapping="Wrap"
-                               TextAlignment="Center"
-                               VerticalAlignment="Center">
-                        <TextBlock.Transitions>
-                            <Transitions>
-                                <DoubleTransition Property="Opacity" Duration="0:0:0.25"/>
-                            </Transitions>
-                        </TextBlock.Transitions>
-                    </TextBlock>
-                </Border>
-            </StackPanel>
-
-            <Button Classes="primary" Click="OnComplimentClick" Content="Хочу комплимент 💌" Margin="0,6,0,0"/>
-            <Button Classes="soft" Click="OnPetClick" Content="Погладить котика 🐾"/>
-
-            <!-- Шкала любви -->
-            <StackPanel Spacing="7" Margin="0,10,0,0">
-                <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Text="💗 Уровень любви" FontSize="13" FontWeight="SemiBold" Foreground="#a87aa8"/>
-                    <TextBlock x:Name="LoveLabel" Grid.Column="1" Text="0%" FontSize="13"
-                               FontWeight="Bold" Foreground="#d6569a"/>
-                </Grid>
-                <Border x:Name="LoveTrack" Height="16" CornerRadius="8" Background="#66ffffff">
-                    <Border x:Name="LoveFill" Height="16" CornerRadius="8" Width="0"
-                            HorizontalAlignment="Left">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-                                <GradientStop Color="#ff85b3" Offset="0"/>
-                                <GradientStop Color="#c56ae8" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Border.Transitions>
-                            <Transitions>
-                                <DoubleTransition Property="Width" Duration="0:0:0.45" Easing="CubicEaseOut"/>
-                            </Transitions>
-                        </Border.Transitions>
-                    </Border>
-                </Border>
-                <TextBlock x:Name="CounterText" Text="Котик ждёт первого нажатия… 🥺"
-                           FontSize="12" Foreground="#a78fb0" HorizontalAlignment="Center"/>
-            </StackPanel>
-        </StackPanel>
-
-        <Canvas x:Name="HeartsCanvas" IsHitTestVisible="False"/>
     </Panel>
 </Window>
