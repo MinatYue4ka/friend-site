@@ -1,0 +1,88 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="480" d:DesignHeight="700"
+        x:Class="Komplimentik.MainWindow"
+        Title="Комплиментик 💖"
+        Width="480" Height="700"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Styles>
+        <Style Selector="Button.cute">
+            <Setter Property="Background" Value="#ff8fb8"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="26,14"/>
+            <Setter Property="CornerRadius" Value="26"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.cute:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#ff6fa5"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.soft">
+            <Setter Property="Background" Value="#e8d5f7"/>
+            <Setter Property="Foreground" Value="#6b4a8a"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.soft:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#d9bcf2"/>
+            <Setter Property="Foreground" Value="#6b4a8a"/>
+        </Style>
+    </Window.Styles>
+
+    <Panel>
+        <Panel.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#ffe3ef" Offset="0"/>
+                <GradientStop Color="#f3e2ff" Offset="0.5"/>
+                <GradientStop Color="#dcefff" Offset="1"/>
+            </LinearGradientBrush>
+        </Panel.Background>
+
+        <StackPanel VerticalAlignment="Center" Spacing="16" Margin="36,20">
+            <TextBlock Text="Привет, солнышко! ✨"
+                       FontSize="26" FontWeight="Bold"
+                       Foreground="#7c3a63"
+                       HorizontalAlignment="Center"/>
+
+            <TextBlock x:Name="CatFace" Text="😺"
+                       FontSize="92"
+                       HorizontalAlignment="Center"
+                       Margin="0,4"/>
+
+            <Border Background="#ccffffff"
+                    CornerRadius="24"
+                    Padding="24,20"
+                    MinHeight="110"
+                    BoxShadow="0 6 20 0 #22aa5588">
+                <TextBlock x:Name="ComplimentText"
+                           Text="Нажми на кнопку — котик приготовил для тебя кое-что приятное 🐾"
+                           FontSize="17"
+                           Foreground="#5a4a6a"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           VerticalAlignment="Center"/>
+            </Border>
+
+            <Button Classes="cute" Click="OnComplimentClick" Content="Хочу комплимент 💌"/>
+            <Button Classes="soft" Click="OnPetClick" Content="Погладить котика 🐾"/>
+
+            <TextBlock x:Name="CounterText"
+                       Text=""
+                       FontSize="13"
+                       Foreground="#9a7f9c"
+                       HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <Canvas x:Name="HeartsCanvas" IsHitTestVisible="False"/>
+    </Panel>
+</Window>
