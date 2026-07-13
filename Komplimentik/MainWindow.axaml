@@ -15,12 +15,18 @@
         ShowActivated="False"
         CanResize="False">
 
-    <Canvas>
+    <Canvas x:Name="Scene">
+        <local:PixelArtControl x:Name="FishToy" PixelSize="5" IsVisible="False"/>
+        <local:PixelArtControl x:Name="YarnToy" PixelSize="5" IsVisible="False"/>
+
         <local:PixelArtControl x:Name="Cat" PixelSize="6" Cursor="Hand"
                                PointerPressed="OnCatPressed">
             <local:PixelArtControl.ContextFlyout>
                 <MenuFlyout>
                     <MenuItem Header="Погладить 🐾" Click="OnPetMenu"/>
+                    <MenuItem Header="Покормить 🐟" Click="OnFeedMenu"/>
+                    <MenuItem Header="Дать клубок 🧶" Click="OnYarnMenu"/>
+                    <MenuItem Header="Прятки 🙈" Click="OnHideMenu"/>
                     <MenuItem Header="Тыгыдык! 🏃" Click="OnTygydykMenu"/>
                     <MenuItem Header="Спать 😴" Click="OnSleepMenu"/>
                     <Separator/>

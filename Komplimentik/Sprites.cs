@@ -190,4 +190,77 @@ public static class Sprites
         ".KbbbbbbbbK.",
         "..KKKKKKKK..",
     };
+
+    // Мышка бежит вправо, хвост слева
+    public static readonly string[] Mouse1 =
+    {
+        ".........KK.....",
+        "........KAAK....",
+        "......KKAAAAK...",
+        "KKK..KAAAAAAAEK.",
+        "...KKAAAAAAAAKP.",
+        "..KAAAAAAAAAAK..",
+        "..KAK.KAK..KAK..",
+    };
+
+    public static readonly string[] Mouse2 =
+    {
+        ".........KK.....",
+        "........KAAK....",
+        "......KKAAAAK...",
+        "KKK..KAAAAAAAEK.",
+        "...KKAAAAAAAAKP.",
+        "..KAAAAAAAAAAK..",
+        "...KAK..KAK.KAK.",
+    };
+
+    // «Подарок»: мышка лапками кверху
+    public static readonly string[] MouseGift =
+    {
+        "..KAK.KAK..KAK..",
+        "..KAAAAAAAAAAK..",
+        "...KKAAAAAAAAKP.",
+        "KKK..KAAAAAAAKK.",
+        "......KKAAAAK...",
+        "........KAAK....",
+        ".........KK.....",
+    };
+
+    public static readonly string[] Butterfly1 =
+    {
+        "VV...VV",
+        "VVV.VVV",
+        ".VVKVV.",
+        ".vVKVv.",
+        "..vKv..",
+    };
+
+    public static readonly string[] Butterfly2 =
+    {
+        ".......",
+        ".V...V.",
+        ".VVKVV.",
+        "vVVKVVv",
+        ".v.K.v.",
+    };
+
+    public static readonly string[] Fish =
+    {
+        "...KKKKK.....",
+        "..KOOOOOK..K.",
+        ".KOEOOOOOKKK.",
+        ".KOOOOOOOKKK.",
+        "..KOOOOOK..K.",
+        "...KKKKK.....",
+    };
+
+    public static readonly string[] Heart =
+    {
+        ".RR.RR.",
+        "RRRRRRR",
+        "RRRRRRR",
+        ".RRRRR.",
+        "..RRR..",
+        "...R...",
+    };
 }

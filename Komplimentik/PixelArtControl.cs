@@ -13,24 +13,39 @@ namespace Komplimentik;
 /// </summary>
 public class PixelArtControl : Control, ICustomHitTest
 {
-    private static readonly Dictionary<char, IBrush> Palette = new()
+    public static readonly Dictionary<char, Color> Colors = new()
     {
-        ['K'] = new SolidColorBrush(Color.Parse("#4a3123")), // тёмный контур
-        ['O'] = new SolidColorBrush(Color.Parse("#f2a24e")), // рыжий
-        ['S'] = new SolidColorBrush(Color.Parse("#d9812f")), // полоски
-        ['W'] = new SolidColorBrush(Color.Parse("#ffffff")), // белый
-        ['P'] = new SolidColorBrush(Color.Parse("#e8829e")), // розовый нос
-        ['E'] = new SolidColorBrush(Color.Parse("#2e2018")), // глаза
-        ['B'] = new SolidColorBrush(Color.Parse("#aadcf5")), // небо
-        ['Y'] = new SolidColorBrush(Color.Parse("#f7d051")), // солнце
-        ['G'] = new SolidColorBrush(Color.Parse("#6fbf58")), // листья
-        ['g'] = new SolidColorBrush(Color.Parse("#4e9440")), // тёмные листья
-        ['T'] = new SolidColorBrush(Color.Parse("#c96a4a")), // горшок
-        ['R'] = new SolidColorBrush(Color.Parse("#e56a8e")), // клубок
-        ['r'] = new SolidColorBrush(Color.Parse("#b84a6c")), // нитки клубка
-        ['M'] = new SolidColorBrush(Color.Parse("#f7f0e0")), // молоко
-        ['b'] = new SolidColorBrush(Color.Parse("#7aa3d9")), // миска
+        ['K'] = Color.Parse("#4a3123"), // тёмный контур
+        ['O'] = Color.Parse("#f2a24e"), // рыжий
+        ['S'] = Color.Parse("#d9812f"), // полоски
+        ['W'] = Color.Parse("#ffffff"), // белый
+        ['P'] = Color.Parse("#e8829e"), // розовый нос
+        ['E'] = Color.Parse("#2e2018"), // глаза
+        ['B'] = Color.Parse("#aadcf5"), // небо
+        ['Y'] = Color.Parse("#f7d051"), // солнце
+        ['G'] = Color.Parse("#6fbf58"), // листья
+        ['g'] = Color.Parse("#4e9440"), // тёмные листья
+        ['T'] = Color.Parse("#c96a4a"), // горшок
+        ['R'] = Color.Parse("#e56a8e"), // клубок / сердечки
+        ['r'] = Color.Parse("#b84a6c"), // нитки клубка
+        ['M'] = Color.Parse("#f7f0e0"), // молоко
+        ['b'] = Color.Parse("#7aa3d9"), // миска / рыбка
+        ['A'] = Color.Parse("#9a9a9a"), // мышка
+        ['V'] = Color.Parse("#b06ae0"), // крылья бабочки
+        ['v'] = Color.Parse("#d9a8f0"), // светлые крылья
     };
+
+    private static readonly Dictionary<char, IBrush> Palette = BuildPalette();
+
+    private static Dictionary<char, IBrush> BuildPalette()
+    {
+        var palette = new Dictionary<char, IBrush>();
+        foreach (var (key, color) in Colors)
+        {
+            palette[key] = new SolidColorBrush(color);
+        }
+        return palette;
+    }
 
     private string[] _frame = Array.Empty<string>();
     private bool _flipX;
