@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
@@ -17,6 +18,7 @@ public partial class MainWindow : Window
     {
         Walking, Sitting, Washing, Sleeping, Staring, Tygydyk,
         Eating, Playing, Hiding, ChasingMouse, WatchingButterfly, LyingCenter,
+        StealingCursor,
     }
 
     private enum CritterKind { None, Mouse, GiftMouse, Butterfly }
@@ -102,6 +104,22 @@ public partial class MainWindow : Window
         "Мя! Мне нравится!",
         "Так и быть, можешь гладить.",
         "За ушком! Нет, за другим!",
+    };
+
+    private static readonly string[] CursorStealPhrases =
+    {
+        "Это мышка? Значит, моя!",
+        "Курсор пойман. Несите выкуп вкусняшками.",
+        "Я немного поиграю твоей стрелочкой!",
+        "Не бойся, я почти умею водить мышку.",
+    };
+
+    private static readonly string[] CursorReleasePhrases =
+    {
+        "Ладно, держи обратно.",
+        "Фух, наигрался. Забирай курсор.",
+        "Возвращаю. Но он был вкусный.",
+        "Курсор отпущен под честное мяу.",
     };
 
     private static readonly string[] EatPhrases =
@@ -213,6 +231,8 @@ public partial class MainWindow : Window
     private HideSide _hideSide;
     private PixelPoint _hiddenPos;
     private string _lastHint = "";
+    private string _lastHidePlace = "";
+    private string _lastHideFolder = "";
     private ToastWindow? _toast;
 
     private CritterWindow? _critter;
@@ -224,12 +244,18 @@ public partial class MainWindow : Window
 
     private TrayIcon? _tray;
 
+    private IDisposable? _cursorReleaseTimer;
+    private PixelPoint _cursorStart;
+    private bool _hasCursorStart;
+    private int _cursorToyTicks;
+
     public MainWindow()
     {
         InitializeComponent();
 
         FishToy.Frame = Sprites.Fish;
         YarnToy.Frame = Sprites.Yarn;
+        CursorToy.Frame = Sprites.CursorToy;
 
         Canvas.SetLeft(Cat, (Width - CatWidth) / 2);
         Canvas.SetTop(Cat, Height - CatHeight);
@@ -262,7 +288,7 @@ public partial class MainWindow : Window
         ScheduleNextDecision(1.0);
         ShowPhrase("Мяу! Я теперь живу на твоём экране.");
 
-        // Демо-режим для быстрой проверки сценариев: KOTIK_DEMO=hide|mouse|butterfly|feed|yarn
+        // Демо-режим для быстрой проверки сценариев: KOTIK_DEMO=hide|mouse|butterfly|feed|yarn|cursor
         var demo = Environment.GetEnvironmentVariable("KOTIK_DEMO");
         if (!string.IsNullOrEmpty(demo))
         {
@@ -272,6 +298,7 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        CancelCursorToy();
         _critter?.Close();
         _toast?.Close();
         base.OnClosed(e);
@@ -286,6 +313,7 @@ public partial class MainWindow : Window
             case "butterfly": StartButterfly(); break;
             case "feed": FeedCat(); break;
             case "yarn": GiveYarn(); break;
+            case "cursor": StartCursorSteal(); break;
         }
     }
 
@@ -318,6 +346,7 @@ public partial class MainWindow : Window
 
         MoveCat();
         UpdateCritter();
+        UpdateCursorToy();
 
         if (_pounceTicks > 0)
         {
@@ -391,6 +420,25 @@ public partial class MainWindow : Window
                 }
                 break;
             }
+            case CatState.StealingCursor:
+            {
+                var catCenter = _x + (int)(Width * _scale) / 2.0;
+                if (TryGetCursorPosition(out var cursor))
+                {
+                    _direction = cursor.X >= catCenter ? 1 : -1;
+                    var wantedX = Math.Clamp(cursor.X - (int)(Width * _scale) / 2.0, _minX, _maxX);
+                    _x += Math.Clamp(wantedX - _x, -18, 18);
+                }
+                else
+                {
+                    _x += 10 * _direction;
+                    if (_x <= _minX || _x >= _maxX)
+                    {
+                        _direction = -_direction;
+                    }
+                }
+                break;
+            }
         }
     }
 
@@ -407,6 +455,7 @@ public partial class MainWindow : Window
 
     private void StartMouseChase()
     {
+        CancelCursorToy();
         CancelCritter();
         var critter = EnsureCritter();
 
@@ -432,6 +481,7 @@ public partial class MainWindow : Window
 
     private void StartButterfly()
     {
+        CancelCursorToy();
         CancelCritter();
         var critter = EnsureCritter();
 
@@ -552,16 +602,193 @@ public partial class MainWindow : Window
         _critter?.Hide();
     }
 
+    // ---------- Игры с курсором ----------
+
+    private void StartCursorSteal()
+    {
+        if (_state == CatState.Hiding)
+        {
+            FoundCat();
+        }
+
+        CancelCritter();
+        HideToys();
+        ResetCatSpritePosition();
+
+        _hasCursorStart = TryGetCursorPosition(out _cursorStart);
+        _cursorToyTicks = 0;
+        _pounced = false;
+        CursorToy.IsVisible = true;
+
+        _state = CatState.StealingCursor;
+        _stateSchedule?.Dispose();
+        _cursorReleaseTimer?.Dispose();
+        _cursorReleaseTimer = DispatcherTimer.RunOnce(
+            () => Dispatcher.UIThread.Post(ReleaseCursor),
+            TimeSpan.FromSeconds(5.5));
+
+        ShowPhrase(CursorStealPhrases[_random.Next(CursorStealPhrases.Length)]);
+        ShowToast("🖱️ Курсор похищен!",
+            "Котик решил, что стрелочка — это игрушка. Через пару секунд отпустит. Наверное.");
+    }
+
+    private void UpdateCursorToy()
+    {
+        if (_state != CatState.StealingCursor)
+        {
+            CursorToy.IsVisible = false;
+            return;
+        }
+
+        _cursorToyTicks++;
+        var angle = _cursorToyTicks * 0.42;
+        var toyX = (Width - CatWidth) / 2 + CatWidth / 2 + Math.Cos(angle) * 60;
+        var toyY = Height - CatHeight - 8 + Math.Sin(angle * 1.7) * 22;
+
+        Canvas.SetLeft(CursorToy, toyX);
+        Canvas.SetTop(CursorToy, toyY);
+
+        // Визуальный курсор всегда двигается, а системный — только если ОС позволяет.
+        var screenX = Position.X + (int)(toyX * _scale);
+        var screenY = Position.Y + (int)(toyY * _scale);
+        TrySetCursorPosition(new PixelPoint(screenX, screenY));
+
+        if (!_pounced && _cursorToyTicks > 12)
+        {
+            _pounced = true;
+            _pounceTicks = 3;
+            ShowPhrase("Хвать!");
+        }
+    }
+
+    private void ReleaseCursor()
+    {
+        if (_state != CatState.StealingCursor)
+        {
+            return;
+        }
+
+        CursorToy.IsVisible = false;
+        if (_hasCursorStart)
+        {
+            TrySetCursorPosition(_cursorStart);
+        }
+        _hasCursorStart = false;
+        _cursorReleaseTimer?.Dispose();
+
+        ShowPhrase(CursorReleasePhrases[_random.Next(CursorReleasePhrases.Length)]);
+        EnterState(CatState.Sitting);
+    }
+
+    private void CancelCursorToy(bool restoreCursor = true)
+    {
+        _cursorReleaseTimer?.Dispose();
+        CursorToy.IsVisible = false;
+        if (restoreCursor && _hasCursorStart)
+        {
+            TrySetCursorPosition(_cursorStart);
+        }
+        _hasCursorStart = false;
+    }
+
+    private static bool TryGetCursorPosition(out PixelPoint point)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            if (GetCursorPos(out var nativePoint))
+            {
+                point = new PixelPoint(nativePoint.X, nativePoint.Y);
+                return true;
+            }
+        }
+        else if (TryRunXdotool("getmouselocation --shell", out var output))
+        {
+            var x = 0;
+            var y = 0;
+            foreach (var line in output.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (line.StartsWith("X=", StringComparison.Ordinal) && int.TryParse(line[2..], out var parsedX))
+                {
+                    x = parsedX;
+                }
+                else if (line.StartsWith("Y=", StringComparison.Ordinal) && int.TryParse(line[2..], out var parsedY))
+                {
+                    y = parsedY;
+                }
+            }
+
+            point = new PixelPoint(x, y);
+            return true;
+        }
+
+        point = default;
+        return false;
+    }
+
+    private static bool TrySetCursorPosition(PixelPoint point)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return SetCursorPos(point.X, point.Y);
+        }
+
+        return TryRunXdotool($"mousemove {point.X} {point.Y}", out _);
+    }
+
+    private static bool TryRunXdotool(string arguments, out string output)
+    {
+        output = "";
+        try
+        {
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = "xdotool",
+                Arguments = arguments,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+            };
+
+            // X11 tests run under DISPLAY=:99; normal Linux desktop inherits DISPLAY.
+            if (string.IsNullOrEmpty(startInfo.Environment["DISPLAY"]))
+            {
+                startInfo.Environment["DISPLAY"] = Environment.GetEnvironmentVariable("DISPLAY") ?? ":0";
+            }
+
+            using var process = Process.Start(startInfo);
+            if (process == null)
+            {
+                return false;
+            }
+
+            output = process.StandardOutput.ReadToEnd();
+            if (!process.WaitForExit(300))
+            {
+                process.Kill(entireProcessTree: true);
+                return false;
+            }
+            return process.ExitCode == 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     // ---------- Прятки ----------
 
     private void StartHideAndSeek()
     {
         if (_state == CatState.Hiding)
         {
+            RepeatHint();
             return;
         }
         CancelCritter();
         HideToys();
+        CancelCursorToy();
+        ResetCatSpritePosition();
 
         _hideSide = (HideSide)_random.Next(3);
         ShowPhrase("Я прячусь! Попробуй найди меня!");
@@ -577,29 +804,50 @@ public partial class MainWindow : Window
 
     private void ApplyHidePosition()
     {
-        // Окно остаётся на экране, а спрайт котика сдвигается за его край
-        // и обрезается — снаружи торчит только кусочек мордочки или ушки.
-        const double sliver = 38;
+        Cat.IsVisible = false;
+        PeekMark.IsVisible = true;
+        Bubble.IsVisible = false;
 
+        var peekWidth = 0.0;
+        var peekHeight = 0.0;
         switch (_hideSide)
         {
             case HideSide.Left:
-                _hiddenPos = new PixelPoint(_minX, _y);
-                Canvas.SetLeft(Cat, -CatWidth + sliver);
-                _direction = -1; // после зеркалирования мордочка выглядывает из-за края
+                PeekMark.Frame = Sprites.PeekFace;
+                PeekMark.FlipX = false;
+                peekWidth = 7 * PeekMark.PixelSize;
+                peekHeight = 7 * PeekMark.PixelSize;
+                _hiddenPos = new PixelPoint(_area.X, _y);
+                Canvas.SetLeft(PeekMark, 0);
+                Canvas.SetTop(PeekMark, Height - CatHeight + 24);
+                _direction = 1;
+                _lastHidePlace = "левый край экрана";
                 break;
             case HideSide.Right:
+                PeekMark.Frame = Sprites.PeekFace;
+                PeekMark.FlipX = true;
+                peekWidth = 7 * PeekMark.PixelSize;
+                peekHeight = 7 * PeekMark.PixelSize;
                 _hiddenPos = new PixelPoint(_maxX, _y);
-                Canvas.SetLeft(Cat, Width - sliver);
-                _direction = 1;
+                Canvas.SetLeft(PeekMark, Width - peekWidth);
+                Canvas.SetTop(PeekMark, Height - CatHeight + 24);
+                _direction = -1;
+                _lastHidePlace = "правый край экрана";
                 break;
             default:
+                PeekMark.Frame = Sprites.PeekEars;
+                PeekMark.FlipX = false;
+                peekWidth = 9 * PeekMark.PixelSize;
+                peekHeight = 6 * PeekMark.PixelSize;
                 _hiddenPos = new PixelPoint((int)_x, _y);
-                Canvas.SetTop(Cat, Height - 28);
+                Canvas.SetLeft(PeekMark, (Width - peekWidth) / 2);
+                Canvas.SetTop(PeekMark, Height - peekHeight);
+                _lastHidePlace = "низ экрана";
                 break;
         }
 
-        var folder = FakeFolders[_random.Next(FakeFolders.Length)];
+        Position = _hiddenPos;
+        _lastHideFolder = FakeFolders[_random.Next(FakeFolders.Length)];
         var hints = _hideSide switch
         {
             HideSide.Left => HintsLeft,
@@ -609,7 +857,7 @@ public partial class MainWindow : Window
         _lastHint = hints[_random.Next(hints.Length)];
 
         ShowToast("🙈 Котик спрятался!",
-            $"Агент докладывает: он в «{folder}».\nПодсказка: {_lastHint}\n(Найди его и кликни!)");
+            $"Агент докладывает: он в «{_lastHideFolder}».\nПодсказка: {_lastHint}\nИщи: {_lastHidePlace}. Кликни по видимому кусочку котика.");
     }
 
     private void FoundCat()
@@ -646,6 +894,7 @@ public partial class MainWindow : Window
         {
             FoundCat();
         }
+        CancelCursorToy();
         CancelCritter();
 
         FishToy.IsVisible = true;
@@ -663,6 +912,7 @@ public partial class MainWindow : Window
         {
             FoundCat();
         }
+        CancelCursorToy();
         CancelCritter();
 
         YarnToy.IsVisible = true;
@@ -769,17 +1019,21 @@ public partial class MainWindow : Window
         {
             StartWalk(_minX + (_maxX - _minX) / 2.0, CatState.LyingCenter);
         }
-        else if (roll < 84)
+        else if (roll < 82)
         {
             StartMouseChase();
         }
-        else if (roll < 91)
+        else if (roll < 88)
         {
             StartButterfly();
         }
-        else
+        else if (roll < 94)
         {
             StartHideAndSeek();
+        }
+        else
+        {
+            StartCursorSteal();
         }
     }
 
@@ -843,6 +1097,7 @@ public partial class MainWindow : Window
         CatState.ChasingMouse => ChasePhrases[_random.Next(ChasePhrases.Length)],
         CatState.WatchingButterfly => ButterflyPhrases[_random.Next(ButterflyPhrases.Length)],
         CatState.LyingCenter => LyingPhrases[_random.Next(LyingPhrases.Length)],
+        CatState.StealingCursor => CursorStealPhrases[_random.Next(CursorStealPhrases.Length)],
         _ => GenericPhrases[_random.Next(GenericPhrases.Length)],
     };
 
@@ -853,7 +1108,7 @@ public partial class MainWindow : Window
         Cat.Frame = _state switch
         {
             CatState.Walking => (_tick / 2) % 2 == 0 ? Sprites.CatWalk1 : Sprites.CatWalk2,
-            CatState.Tygydyk or CatState.ChasingMouse => _tick % 2 == 0 ? Sprites.CatWalk1 : Sprites.CatWalk2,
+            CatState.Tygydyk or CatState.ChasingMouse or CatState.StealingCursor => _tick % 2 == 0 ? Sprites.CatWalk1 : Sprites.CatWalk2,
             CatState.Washing => (_tick / 3) % 2 == 0 ? Sprites.CatWash1 : Sprites.CatWash2,
             CatState.Sleeping or CatState.LyingCenter => Sprites.CatSleep,
             _ => Sprites.CatSit,
@@ -871,6 +1126,8 @@ public partial class MainWindow : Window
 
     private void ResetCatSpritePosition()
     {
+        Cat.IsVisible = true;
+        PeekMark.IsVisible = false;
         Canvas.SetLeft(Cat, (Width - CatWidth) / 2);
         Canvas.SetTop(Cat, Height - CatHeight);
     }
@@ -922,6 +1179,7 @@ public partial class MainWindow : Window
             AddTrayItem(menu, "Покормить 🐟", FeedCat);
             AddTrayItem(menu, "Дать клубок 🧶", GiveYarn);
             AddTrayItem(menu, "Прятки 🙈", StartHideAndSeek);
+            AddTrayItem(menu, "Украсть курсор 🖱️", StartCursorSteal);
             AddTrayItem(menu, "Повторить подсказку 💡", RepeatHint);
             menu.Items.Add(new NativeMenuItemSeparator());
             AddTrayItem(menu, "Уйти домой (закрыть) 🏠", Close);
@@ -999,6 +1257,15 @@ public partial class MainWindow : Window
 
     // ---------- Ввод ----------
 
+    private void OnPeekPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_state == CatState.Hiding && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            FoundCat();
+            e.Handled = true;
+        }
+    }
+
     private void OnCatPressed(object? sender, PointerPressedEventArgs e)
     {
         var point = e.GetCurrentPoint(this);
@@ -1041,6 +1308,8 @@ public partial class MainWindow : Window
 
     private void OnHideMenu(object? sender, RoutedEventArgs e) => StartHideAndSeek();
 
+    private void OnStealCursorMenu(object? sender, RoutedEventArgs e) => StartCursorSteal();
+
     private void OnTygydykMenu(object? sender, RoutedEventArgs e) => EnterState(CatState.Tygydyk);
 
     private void OnSleepMenu(object? sender, RoutedEventArgs e) => EnterState(CatState.Sleeping);
@@ -1050,4 +1319,17 @@ public partial class MainWindow : Window
         ShowPhrase("Мяу! Пока-пока!");
         DispatcherTimer.RunOnce(() => Dispatcher.UIThread.Post(Close), TimeSpan.FromSeconds(1.2));
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint
+    {
+        public int X;
+        public int Y;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetCursorPos(out NativePoint point);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetCursorPos(int x, int y);
 }

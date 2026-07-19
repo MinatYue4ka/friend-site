@@ -18,6 +18,9 @@
     <Canvas x:Name="Scene">
         <local:PixelArtControl x:Name="FishToy" PixelSize="5" IsVisible="False"/>
         <local:PixelArtControl x:Name="YarnToy" PixelSize="5" IsVisible="False"/>
+        <local:PixelArtControl x:Name="CursorToy" PixelSize="4" IsVisible="False"/>
+        <local:PixelArtControl x:Name="PeekMark" PixelSize="6" IsVisible="False" Cursor="Hand"
+                               PointerPressed="OnPeekPressed"/>
 
         <local:PixelArtControl x:Name="Cat" PixelSize="6" Cursor="Hand"
                                PointerPressed="OnCatPressed">
@@ -27,6 +30,7 @@
                     <MenuItem Header="Покормить 🐟" Click="OnFeedMenu"/>
                     <MenuItem Header="Дать клубок 🧶" Click="OnYarnMenu"/>
                     <MenuItem Header="Прятки 🙈" Click="OnHideMenu"/>
+                    <MenuItem Header="Украсть курсор 🖱️" Click="OnStealCursorMenu"/>
                     <MenuItem Header="Тыгыдык! 🏃" Click="OnTygydykMenu"/>
                     <MenuItem Header="Спать 😴" Click="OnSleepMenu"/>
                     <Separator/>

@@ -263,4 +263,39 @@ public static class Sprites
         "..RRR..",
         "...R...",
     };
+
+    public static readonly string[] PeekEars =
+    {
+        ".KK...KK.",
+        "KOOK.KOOK",
+        "KOOOKOOOK",
+        "KOOOOOOOK",
+        "KOEOOEOOK",
+        "KOOPOOOOK",
+    };
+
+    public static readonly string[] PeekFace =
+    {
+        "KK.....",
+        "OOK....",
+        "OOOK...",
+        "OOOOK..",
+        "EOOOK..",
+        "OPOOK..",
+        "WWOOK..",
+    };
+
+    public static readonly string[] CursorToy =
+    {
+        "K........",
+        "KK.......",
+        "KWK......",
+        "KWWK.....",
+        "KWWWK....",
+        "KWWWWK...",
+        "KWWWWWK..",
+        "KWWKKKKK.",
+        "KWK......",
+        "KK.......",
+    };
 }
