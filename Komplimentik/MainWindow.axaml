@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="using:Komplimentik"
+        mc:Ignorable="d" d:DesignWidth="380" d:DesignHeight="250"
+        x:Class="Komplimentik.MainWindow"
+        Title="Пиксельный котик 🐾"
+        Width="380" Height="250"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        WindowDecorations="None"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        CanResize="False">
+
+    <Canvas x:Name="Scene">
+        <local:PixelArtControl x:Name="FishToy" PixelSize="5" IsVisible="False"/>
+        <local:PixelArtControl x:Name="YarnToy" PixelSize="5" IsVisible="False"/>
+        <local:PixelArtControl x:Name="CursorToy" PixelSize="4" IsVisible="False"/>
+        <local:PixelArtControl x:Name="PeekMark" PixelSize="6" IsVisible="False" Cursor="Hand"
+                               PointerPressed="OnPeekPressed"/>
+
+        <local:PixelArtControl x:Name="Cat" PixelSize="6" Cursor="Hand"
+                               PointerPressed="OnCatPressed">
+            <local:PixelArtControl.ContextFlyout>
+                <MenuFlyout>
+                    <MenuItem Header="Погладить 🐾" Click="OnPetMenu"/>
+                    <MenuItem Header="Покормить 🐟" Click="OnFeedMenu"/>
+                    <MenuItem Header="Дать клубок 🧶" Click="OnYarnMenu"/>
+                    <MenuItem Header="Прятки 🙈" Click="OnHideMenu"/>
+                    <MenuItem Header="Украсть курсор 🖱️" Click="OnStealCursorMenu"/>
+                    <MenuItem Header="Тыгыдык! 🏃" Click="OnTygydykMenu"/>
+                    <MenuItem Header="Спать 😴" Click="OnSleepMenu"/>
+                    <Separator/>
+                    <MenuItem Header="Уйти домой (закрыть) 🏠" Click="OnCloseMenu"/>
+                </MenuFlyout>
+            </local:PixelArtControl.ContextFlyout>
+        </local:PixelArtControl>
+
+        <Border x:Name="Bubble" IsVisible="False"
+                Background="#fffdf2" BorderBrush="#4a3123" BorderThickness="3"
+                Padding="12,7" MaxWidth="360">
+            <TextBlock x:Name="BubbleText"
+                       FontFamily="Consolas, DejaVu Sans Mono, Noto Color Emoji, monospace"
+                       FontSize="14" Foreground="#4a3123"
+                       TextWrapping="Wrap"/>
+        </Border>
+    </Canvas>
+</Window>
